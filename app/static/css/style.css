@@ -1,0 +1,77 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f4f6f9;
+}
+
+[data-bs-theme="dark"] body {
+    background-color: #121212;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar */
+.navbar {
+    backdrop-filter: blur(10px);
+}
+
+.navbar-brand img {
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 14px;
+    transition: all 0.25s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+[data-bs-theme="dark"] .card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Product image */
+.card-img-top {
+    background-color: #ffffff;
+    padding: 12px;
+}
+
+[data-bs-theme="dark"] .card-img-top {
+    background-color: #1e1e1e;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+}
+
+/* Footer */
+footer {
+    background-color: transparent;
+}
+
+/* Form controls */
+.form-control, .form-select {
+    border-radius: 8px;
+}
