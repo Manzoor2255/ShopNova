@@ -1,6 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from functools import wraps
+from datetime import datetime, timedelta, timezone
 from app import db
 from app.models import User, Product, Category, Order
 from app.forms import ProductForm, CategoryForm
@@ -152,20 +153,55 @@ def users():
     return render_template('admin/users.html', title='Manage Users', users=users)
 
 
-@admin_bp.route('/user/<int:user_id>/ban', methods=['POST'])
+# ====================== BAN / LOCK ======================
+
+@admin_bp.route('/user/<int:user_id>/ban', methods=['GET', 'POST'])
 @login_required
 @admin_required
 def ban_user(user_id):
     user = User.query.get_or_404(user_id)
+
     if user.is_admin:
         flash('You cannot ban an admin.', 'danger')
         return redirect(url_for('admin.users'))
 
-    user.is_banned = not user.is_banned
+    if request.method == 'POST':
+        ban_type = request.form.get('ban_type')
+        ban_days = request.form.get('ban_days', type=int)
+        ban_reason = request.form.get('ban_reason', '').strip()
+
+        user.is_banned = True
+        user.is_locked = False  # Cannot be locked and banned at the same time
+        user.ban_reason = ban_reason if ban_reason else None
+
+        if ban_type == 'temporary' and ban_days and ban_days > 0:
+            user.banned_until = datetime.now(timezone.utc) + timedelta(days=ban_days)
+        else:
+            user.banned_until = None  # Permanent
+
+        db.session.commit()
+        flash(f'User {user.username} has been banned.', 'success')
+        return redirect(url_for('admin.users'))
+
+    return render_template('admin/ban_user.html', title='Ban User', user=user)
+
+
+@admin_bp.route('/user/<int:user_id>/unban', methods=['POST'])
+@login_required
+@admin_required
+def unban_user(user_id):
+    user = User.query.get_or_404(user_id)
+
+    if user.is_admin:
+        flash('You cannot modify an admin.', 'danger')
+        return redirect(url_for('admin.users'))
+
+    user.is_banned = False
+    user.banned_until = None
+    user.ban_reason = None
     db.session.commit()
 
-    status = 'banned' if user.is_banned else 'unbanned'
-    flash(f'User {user.username} has been {status}.', 'success')
+    flash(f'User {user.username} has been unbanned.', 'success')
     return redirect(url_for('admin.users'))
 
 
@@ -174,8 +210,13 @@ def ban_user(user_id):
 @admin_required
 def lock_user(user_id):
     user = User.query.get_or_404(user_id)
+
     if user.is_admin:
         flash('You cannot lock an admin.', 'danger')
+        return redirect(url_for('admin.users'))
+
+    if user.is_banned:
+        flash('This user is banned. Unban them first before locking.', 'warning')
         return redirect(url_for('admin.users'))
 
     user.is_locked = not user.is_locked

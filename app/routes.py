@@ -42,13 +42,13 @@ def login():
             flash('Invalid username or password', 'danger')
             return redirect(url_for('login'))
 
-        if user.is_banned:
-            flash('Your account has been banned.', 'danger')
-            return redirect(url_for('login'))
-
+        # Check if account is locked
         if user.is_locked:
-            flash('Your account is locked due to suspicious activity.', 'danger')
-            return redirect(url_for('login'))
+            return redirect(url_for('account_locked'))
+
+        # Check if account is banned
+        if user.is_banned:
+            return redirect(url_for('account_banned', user_id=user.id))
 
         login_user(user, remember=form.remember_me.data)
 
@@ -60,7 +60,6 @@ def login():
         return redirect(url_for('home'))
 
     return render_template('login.html', title='Login', form=form)
-
 
 @app.route('/logout')
 @login_required
@@ -243,3 +242,12 @@ def order_success(order_id):
 def my_orders():
     orders = Order.query.filter_by(user_id=current_user.id).order_by(Order.date_ordered.desc()).all()
     return render_template('my_orders.html', title='My Orders', orders=orders)
+@app.route('/account-locked')
+def account_locked():
+    return render_template('account_locked.html', title='Account Locked')
+
+
+@app.route('/account-banned/<int:user_id>')
+def account_banned(user_id):
+    user = User.query.get_or_404(user_id)
+    return render_template('account_banned.html', title='Account Banned', user=user)

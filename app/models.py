@@ -16,6 +16,8 @@ class User(UserMixin, db.Model):
     is_admin = db.Column(db.Boolean, default=False)
     is_banned = db.Column(db.Boolean, default=False)
     is_locked = db.Column(db.Boolean, default=False)
+    ban_reason = db.Column(db.String(255), nullable=True)
+    banned_until = db.Column(db.DateTime, nullable=True)  # None = permanent ban
     date_joined = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     orders = db.relationship('Order', backref='customer', lazy='dynamic')
